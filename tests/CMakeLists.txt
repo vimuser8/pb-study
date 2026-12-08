@@ -1,0 +1,3 @@
+add_executable(test_field_element test_field_element.cpp)
+target_link_libraries(test_field_element PRIVATE ecc_lib)
+add_test(NAME FieldElementTests COMMAND test_field_element)
