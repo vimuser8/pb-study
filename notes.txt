@@ -1,0 +1,3 @@
+2026-12-08
+- keeping to int-type, will probably have to create a custom datatype later on when things get more complex.
+- up next: finish Point class.

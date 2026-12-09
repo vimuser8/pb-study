@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(ecc_lib STATIC
     ecc/field_element.cpp
+    ecc/point.cpp
 )
 target_include_directories(ecc_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
