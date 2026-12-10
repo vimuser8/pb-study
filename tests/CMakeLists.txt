@@ -1,3 +1,7 @@
 add_executable(test_field_element test_field_element.cpp)
 target_link_libraries(test_field_element PRIVATE ecc_lib)
 add_test(NAME FieldElementTests COMMAND test_field_element)
+
+add_executable(test_point test_point.cpp)
+target_link_libraries(test_point PRIVATE ecc_lib)
+add_test(NAME PointTests COMMAND test_point)
