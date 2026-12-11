@@ -21,11 +21,11 @@ void test_add() {
     // #1
     Point d(3, 7, 5, 7);
     Point e(-1, -1, 5, 7);
-    assert(d + e == Point(2, 5, 5, 7));
+    assert(d + e == Point(2, -5, 5, 7));
 
     // #2
-    Point f(-1, 1, 5, 7);
-    assert(a + a == Point(18, -77, 5, 7));
+    Point f(-1, -1, 5, 7);
+    assert(f + f == Point(18, 77, 5, 7));
 }
 
 int main() {

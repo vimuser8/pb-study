@@ -37,7 +37,7 @@ std::ostream& operator<<(std::ostream& os, const Point& obj) {
         os << "Point(Infinity)";
         return os;
     }
-    int xv = *obj.x();
+    int xv = *obj.x();  // could we drop the function call
     int yv = *obj.y();
 
     std::string out = std::format("Point({}, {})_{}_{}", xv, yv, obj.a(), obj.b());
@@ -68,31 +68,36 @@ Point Point::operator+(const Point& other) const {
     if (!other.x_.has_value()) {
         return Point(x_, y_, a_, b_);
     }
+
+    int xv1 = *x_;
+    int xv2 = *other.x_;
+    int yv1 = *y_;
+    int yv2 = *other.y_;
  
     // Case #3: the perfectly vertical line, point at infinity is returned
-    if (x_ == other.x_ && y_ != other.y_) {
+    if (xv1 == xv2 && yv1 != yv2) {
         return Point(std::nullopt, std::nullopt, a_, b_);
     }
-
+   
     // Case #4:
     if (x_ != other.x_) {
-        int s = (other.y_ - y_) / (other.x_ - x_);
-        int x = s * s - x_ - other.x_;
-        int y = s * (x_ - x) - y_;
-        return Point(x, y, a, b);
+        int s = (yv2 - yv1) / (xv2 - xv1);
+        int x = s * s - xv1 - xv2;
+        int y = s * (xv1 - x) - yv1;
+        return Point(x, y, a_, b_);
     }
 
     // Case #5: Vertical tangent
-    if (this == other && y_ == 0 * x_) {
+    if (*this == other && yv1 == 0 * xv1) {
         return Point(std::nullopt, std::nullopt, a_, b_);
     }
     
     // Case #6: Coordinates are equivalent
-    if (this == other) {
-        int s = (3 * x_ * x_ + a_) / (2 * y_);
-        int x = s * s - 2 * x_;
-        int y = s * (x_ - x) - y_;
-        return Point(x, y, x_, y_);
+    if (*this == other) {
+        int s = (3 * xv1 * xv1 + a_) / (2 * yv1);
+        int x = s * s - 2 * xv1;
+        int y = s * (xv1 - x) - yv1;
+        return Point(x, y, a_, b_);
     }
 
     return Point(std::nullopt, std::nullopt, 0, 7);  // Fallback (Is this BTC's default values?)

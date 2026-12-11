@@ -1,12 +1,23 @@
+#include <format>
+#include <string>
 #include <iostream>
 #include "ecc/field_element.h"
 #include "ecc/point.h"
 
 int main() {
-    Point pa(3, -7, 5, 7);
-    Point pb(std::nullopt, std::nullopt, 5, 7);
-    Point pc = pb + pa;
-    std::cout << pc << std::endl;
+    int prime = 223;
+    // Case #1: (192, 105) 
+    // left-hand
+    FieldElement y0(105, prime);
+    FieldElement x0(192, prime);
+
+    FieldElement lhs = y0.pow(2);
+
+    int m = 192*192*192;
+    m += 7;
+    int rhs = m % prime;
+    
+    std::cout << lhs.num() << " " << rhs << std::endl;
 
     return 0;
 }
