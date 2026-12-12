@@ -4,108 +4,131 @@
 #include <stdexcept>
 #include <string>
 
-FieldElement::FieldElement(int num, int prime)
+FieldElement::FieldElement(std::optional<int> num, int prime)  // a prime is always a prime.
     : num_(num), prime_(prime) {
-    if (num >= prime || num < 0) {
-        std::string error_msg = std::format("Num {} not in field range 0 to {}", num, prime-1);
+    int nv = *num;
+
+    if (nv >= prime || nv < 0) {
+        std::string error_msg = std::format("Num {} not in field range 0 to {}", nv, prime-1);
         throw std::invalid_argument(error_msg);
     }
 }
 
-int FieldElement::num() const {return num_;}
+std::optional<int> FieldElement::num() const {return num_;}
 int FieldElement::prime() const {return prime_;}
 
 // __repr__
 std::ostream& operator<<(std::ostream& os, const FieldElement& obj) {
-    os << "FieldElement_" << obj.num() << "(" << obj.prime() << ")";
+    os << "FieldElement_" << *obj.num() << "(" << obj.prime() << ")";  // assumes num has value
     return os;
 }
 
 // __eq__
 bool FieldElement::operator==(const FieldElement& other) const {
-    if (this->num() == other.num() && this->prime() == other.prime()) {
+    int nv1 = *num_;
+    int nv2 = *other.num_;
+    
+    if (nv1 == nv2 && prime_ == other.prime_) {
         return true;
     }
 
     return false;  // equality conditional failure falls back to false.
 }
 
-// __add__ 
+// __add__
 FieldElement FieldElement::operator+(const FieldElement& other) const {
-    if (this->prime() != other.prime()) {
+    int p1 = prime_;
+    int p2 = other.prime_;
+    if (p1 != p2) {
         throw std::logic_error("Cannot add two numbers in different fields");
     }
 
-    int num = (this->num() + other.num()) % this->prime();
-    return FieldElement(num, this->prime());
+    int nv1 = *num_;
+    int nv2 = *other.num_;
+
+    int num = (nv1 + nv2) % p1;
+    return FieldElement(num, p1);
 }
 
 // __sub__
 FieldElement FieldElement::operator-(const FieldElement& other) const {
-    if (this->prime() != other.prime()) {
+    int p1 = prime_;
+    int p2 = other.prime_;
+    if (p1 != p2) {
         throw std::logic_error("Cannot subtract two numbers in different fields");
     }
 
-    int p = this->prime();
-    int diff = this->num() - other.num();
-    int num = ((diff % p) + p) % p;
+    int nv1 = *num_;
+    int nv2 = *other.num_;
+    int diff = nv1 - nv2;
+    int num = ((diff % p1) + p1) % p1;
 
-    return FieldElement(num, this->prime());
+    return FieldElement(num, p1);
 }
 
 // __mul__
 FieldElement FieldElement::operator*(const FieldElement& other) const {
-    if (this->prime() != other.prime()) {
-       throw std::logic_error("Cannot multiply two numbers in different fields");
+    int p1 = prime_;
+    int p2 = other.prime_;
+    if (p1 != p2) {
+        throw std::logic_error("Cannot multiply two numbers in different fields");
     }
-
-    int num = (this->num() * other.num()) % this->prime();
-    return FieldElement(num, this->prime());
+    
+    int nv1 = *num_;
+    int nv2 = *other.num_;
+    int num = (nv1 * nv2) % p1;
+    
+    return FieldElement(num, p1);
 }
 
 // __pow__
 FieldElement FieldElement::pow(int exp) const {
-    int mod = this->prime();
-    int base = this->num();
+    int mod = prime_;
+    int base = *num_;
     int e = exp;
 
     if (e < 0) {
         int m = mod - 1;
         e = ((e % m) + m) % m;
     }
-
+    
     int num = 1;
     while (e > 0) {
         if (e % 2 == 1) {
             num = (num * base) % mod;
         }
         base = (base * base) % mod;
-        e /= 2; 
+        e /= 2;
     }
 
-    return FieldElement(static_cast<int>(num), this->prime());
+    return FieldElement(static_cast<int>(num), prime_);
 }
 
 // __truediv__
 FieldElement FieldElement::operator/(const FieldElement& other) const {
-    if (this->prime() != other.prime()) {
-       throw std::logic_error("Cannot divide two numbers in different fields");
+    int p1 = prime_;
+    int p2 = other.prime_;
+    int nv1 = *num_;
+    int nv2 = *other.num_;
+
+    if (p1 != p2) {
+        throw std::logic_error("Cannot divide two numbers in different fields");
     }
-    
-    int mod = this->prime();
-    int base = other.num() % this->prime();
-    int e = this->prime() - 2;
-   
+
+    int mod = p1;
+    int base = nv2 % p1;
+    int e = p1 - 2;
+
     int inv = 1;
     while (e > 0) {
         if (e % 2 == 1) {
-            inv = (inv * base) % mod;
+            inv = (inv * base)  % mod;
         }
         base = (base * base) % mod;
         e /= 2;
     }
     
-    int num = static_cast<int>((this->num() * inv) % mod);
+    int num = static_cast<int>((nv1 * inv) % mod);
 
-    return FieldElement(num, mod);
+    return FieldElement(num, p1);
 }

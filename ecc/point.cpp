@@ -3,23 +3,27 @@
 #include <format>
 #include <string>
 #include <stdexcept>
+#include <iostream>
 
-Point::Point(std::optional<int> x, std::optional<int> y, int a, int b)
-    : x_(x), y_(y), a_(a), b_(b) {
-    if (!x_.has_value() && !y_.has_value()) {  // means inf
+Point::Point(FieldElement fex, FieldElement fey, FieldElement fea, FieldElement feb)
+    : fex_(fex), fey_(fey), fea_(fea), feb_(feb) {
+    if (!fex_.num().has_value() && !fey_.num().has_value()) {  // looks like num becomes std::optional
         return;  // Does this work?
     }
 
-    if (x_.has_value() != y_.has_value()) {
+    if (fex_.num().has_value() != fey_.num().has_value()) {
         throw std::invalid_argument("Point must have both coordinates or neither");
     }
 
-    int xv = *x_;
-    int yv = *y_;
+    int xv = *x();
+    int yv = *y();
+    int av = *a();
+    int bv = *b();
 
-    int lhs = yv * yv;
-    int x_cubed = xv * xv * xv;
-    int rhs = x_cubed + a_ * xv + b_;
+    int lhs = *fey_.pow(2).num();
+
+    int x_cubed = *fex_.pow(3).num();
+    int rhs = x_cubed + av * xv + bv;
 
     if (lhs != rhs) {
         std::string error_msg = std::format("({}, {}) is not on the curve", xv, yv);
@@ -27,78 +31,100 @@ Point::Point(std::optional<int> x, std::optional<int> y, int a, int b)
     }
 }
 
-std::optional<int> Point::x() const {return x_;}  // what to do if x_ is inf? what is the conditional?
-std::optional<int> Point::y() const {return y_;}
-int Point::a() const {return a_;}
-int Point::b() const {return b_;}
+std::optional<int> Point::x() const {return fex_.num();}  // what to do if x_ is inf? what is the conditional?
+std::optional<int> Point::y() const {return fey_.num();}
+std::optional<int> Point::a() const {return fea_.num();}
+std::optional<int> Point::b() const {return feb_.num();}
 
-std::ostream& operator<<(std::ostream& os, const Point& obj) {
-    if (!obj.x().has_value()) {
+std::ostream& operator<<(std::ostream& os, const Point& point_obj) {
+    if (!point_obj.x().has_value()) {
         os << "Point(Infinity)";
         return os;
     }
-    int xv = *obj.x();  // could we drop the function call
-    int yv = *obj.y();
+    int xv = *point_obj.x();  // could we drop the function call
+    int yv = *point_obj.y();
+    int av = *point_obj.a();
+    int bv = *point_obj.b();
 
-    std::string out = std::format("Point({}, {})_{}_{}", xv, yv, obj.a(), obj.b());
+    std::string out = std::format("Point({}, {})_{}_{}", xv, yv, av, bv);
     os << out;
     return os; 
 }
 
 bool Point::operator==(const Point& other) const {
-    if (x_ == other.x_ && y_ == other.y_ && a_ == other.a_ && b_ == other.b_) {
+    if (fex_ == other.fex_ && fey_ == other.fey_ && fea_ == other.fea_ && feb_ == other.feb_) {
         return true;
     }
     return false;
 }
 
 Point Point::operator+(const Point& other) const {
-    // Case #0: Coordinates don't belong on the same curve, throws error
-    if (a_ != other.a_ || b_ != other.b_) {
+    int av1 = *a();
+    int av2 = *other.a();
+    int bv1 = *b();
+    int bv2 = *other.b();
+
+    if (av1 != av2 || bv1 != bv2) {
         std::string error_msg = "Points are not on the same curve";
         throw std::logic_error(error_msg);
     }
 
-    // Case #1: this point is infinite, other point is returned
-    if (!x_.has_value()) {
-        return Point(other.x_, other.y_, other.a_, other.b_);
+    if (!x().has_value()) {
+        return Point(other.fex_, other.fey_, other.fea_, other.feb_);
     }
 
-    // Case #2: other point is infinite, this point is returned
-    if (!other.x_.has_value()) {
-        return Point(x_, y_, a_, b_);
+    if (!other.x().has_value()) {
+        return Point(fex_, fey_, fea_, feb_);
     }
 
-    int xv1 = *x_;
-    int xv2 = *other.x_;
-    int yv1 = *y_;
-    int yv2 = *other.y_;
- 
-    // Case #3: the perfectly vertical line, point at infinity is returned
+    // Once the conditionals above are past, we can be confident of nonnull values
+    int xv1 = *x();  // disposable?
+    int yv1 = *y();
+    int xv2 = *other.x();
+    int yv2 = *other.y();
+    int prime = fex_.prime();
+
+    std::string out = std::format("xv1: {}\nyv1: {}\nxv2: {}\nyv2: {}", xv1, yv1, xv2, yv2);
+    std::cout << out << std::endl;
+
     if (xv1 == xv2 && yv1 != yv2) {
-        return Point(std::nullopt, std::nullopt, a_, b_);
-    }
-   
-    // Case #4:
-    if (x_ != other.x_) {
-        int s = (yv2 - yv1) / (xv2 - xv1);
-        int x = s * s - xv1 - xv2;
-        int y = s * (xv1 - x) - yv1;
-        return Point(x, y, a_, b_);
+        FieldElement dummyfex(std::nullopt, prime);
+        FieldElement dummyfey(std::nullopt, prime);
+
+        return Point(dummyfex, dummyfey, fea_, feb_);
     }
 
-    // Case #5: Vertical tangent
+    if (xv1 != xv2) {
+        FieldElement num(other.fey_ - fey_);
+        FieldElement den(other.fex_ - fex_);
+        FieldElement s = num / den;
+
+        FieldElement nfex = s.pow(2) - fex_ - other.fex_;
+        FieldElement nfey = s * (fex_ - nfex) - fey_;
+
+        return Point(nfex, nfey, fea_, feb_);
+    }
+
     if (*this == other && yv1 == 0 * xv1) {
-        return Point(std::nullopt, std::nullopt, a_, b_);
-    }
-    
-    // Case #6: Coordinates are equivalent
-    if (*this == other) {
-        int s = (3 * xv1 * xv1 + a_) / (2 * yv1);
-        int x = s * s - 2 * xv1;
-        int y = s * (xv1 - x) - yv1;
-        return Point(x, y, a_, b_);
+        FieldElement dummyfex(std::nullopt, prime);
+        FieldElement dummyfey(std::nullopt, prime);
+
+        return Point(dummyfex, dummyfey, fea_, feb_);
     }
 
-    return Point(std::nullopt, std::nullopt, 0, 7);  // Fallback (Is this BTC's default values?)
+    if (*this == other) {
+        FieldElement fec1(3, prime);
+        FieldElement fec2(2, prime);
+
+        FieldElement num = fec1 * fex_.pow(2) + fea_;
+        FieldElement den = fec2 * fey_;
+        FieldElement s = num / den;
+
+        FieldElement nfex = s.pow(2) - fec2 * fex_;
+        FieldElement nfey = s * (fex_ - nfex) - fey_;
+
+        return Point(nfex, nfey, fea_, feb_);
+    }
+
+    return other;
 }

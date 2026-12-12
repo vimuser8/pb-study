@@ -5,19 +5,13 @@
 #include "ecc/point.h"
 
 int main() {
-    int prime = 223;
-    // Case #1: (192, 105) 
-    // left-hand
-    FieldElement y0(105, prime);
-    FieldElement x0(192, prime);
+    FieldElement x(192, 223);
+    FieldElement y(105, 223);
+    FieldElement a(0, 223);
+    FieldElement b(7, 223);
 
-    FieldElement lhs = y0.pow(2);
-
-    int m = 192*192*192;
-    m += 7;
-    int rhs = m % prime;
-    
-    std::cout << lhs.num() << " " << rhs << std::endl;
+    Point p(x, y, a, b);
+    std::cout << p << std::endl;
 
     return 0;
 }

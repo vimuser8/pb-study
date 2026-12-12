@@ -1,16 +1,16 @@
 #pragma once
-#include "point.h"
+#include "field_element.h"
 #include <ostream>
 #include <optional>
 
 class Point {
 public:
-    Point(std::optional<int> x, std::optional<int>y, int a, int b);
+    Point(FieldElement fex, FieldElement fey, FieldElement fea, FieldElement feb);
     
-    std::optional<int> x() const;  // std::optional<FieldElement>
+    std::optional<int> x() const;
     std::optional<int> y() const;
-    int a() const;
-    int b() const;
+    std::optional<int> a() const;
+    std::optional<int> b() const;
     
     // __eq__
     bool operator==(const Point& other) const;
@@ -19,10 +19,10 @@ public:
     Point operator+(const Point& other) const;
     
 private:
-    std::optional<int> x_;
-    std::optional<int> y_;
-    int a_;
-    int b_;
+    FieldElement fex_;
+    FieldElement fey_;
+    FieldElement fea_;
+    FieldElement feb_;
 };
 
 // __repr__
