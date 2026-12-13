@@ -4,14 +4,14 @@ project(pb_study CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_library(ecc_lib STATIC
-    ecc/field_element.cpp
-    ecc/point.cpp
+add_library(src_lib STATIC
+    src/field_element.cpp
+    src/point.cpp
 )
-target_include_directories(ecc_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(src_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_executable(main main.cpp)
-target_link_libraries(main PRIVATE ecc_lib)
+target_link_libraries(main PRIVATE src_lib)
 
 enable_testing()
 add_subdirectory(tests)

@@ -1,5 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
-#include "ecc/field_element.h"
+#include "src/field_element.h"
 
 TEST_CASE("FieldElement Equality") {
     FieldElement a(2, 31);

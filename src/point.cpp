@@ -78,23 +78,15 @@ Point Point::operator+(const Point& other) const {
     }
 
     // Once the conditionals above are past, we can be confident of nonnull values
-    int xv1 = *x();  // disposable?
-    int yv1 = *y();
-    int xv2 = *other.x();
-    int yv2 = *other.y();
     int prime = fex_.prime();
-
-    std::string out = std::format("xv1: {}\nyv1: {}\nxv2: {}\nyv2: {}", xv1, yv1, xv2, yv2);
-    std::cout << out << std::endl;
-
-    if (xv1 == xv2 && yv1 != yv2) {
+    if (*x() == *other.x() && *y() != *other.y()) {
         FieldElement dummyfex(std::nullopt, prime);
         FieldElement dummyfey(std::nullopt, prime);
 
         return Point(dummyfex, dummyfey, fea_, feb_);
     }
 
-    if (xv1 != xv2) {
+    if (*x() != *other.x()) {
         FieldElement num(other.fey_ - fey_);
         FieldElement den(other.fex_ - fex_);
         FieldElement s = num / den;
@@ -105,7 +97,7 @@ Point Point::operator+(const Point& other) const {
         return Point(nfex, nfey, fea_, feb_);
     }
 
-    if (*this == other && yv1 == 0 * xv1) {
+    if (*this == other && *y() == 0 * *x()) {
         FieldElement dummyfex(std::nullopt, prime);
         FieldElement dummyfey(std::nullopt, prime);
 

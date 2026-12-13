@@ -1,8 +1,8 @@
 #include <format>
 #include <string>
 #include <iostream>
-#include "ecc/field_element.h"
-#include "ecc/point.h"
+#include "src/field_element.h"
+#include "src/point.h"
 
 int main() {
     FieldElement x(192, 223);

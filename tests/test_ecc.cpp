@@ -1,7 +1,7 @@
 #include <vector>
 #include <catch2/catch_test_macros.hpp>
-#include "ecc/field_element.h"
-#include "ecc/point.h"
+#include "src/field_element.h"
+#include "src/point.h"
 
 TEST_CASE("ECC OnCurve") {
     int prime = 223;
