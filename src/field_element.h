@@ -1,12 +1,11 @@
 #pragma once
-#include <optional>
 #include <ostream>
 
 class FieldElement {
 public:
-    FieldElement(std::optional<int> num, int prime);
+    FieldElement(int num, int prime);
 
-    std::optional<int> num() const;
+    int num() const;
     int prime() const;
 
     // __eq__
@@ -28,7 +27,7 @@ public:
     FieldElement operator/(const FieldElement& other) const;
 
 private:  // trailing underscore to mean class instance's property?
-    std::optional<int> num_;
+    int num_;
     int prime_;
 
 };

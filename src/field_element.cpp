@@ -4,29 +4,28 @@
 #include <stdexcept>
 #include <string>
 
-FieldElement::FieldElement(std::optional<int> num, int prime)  // a prime is always a prime.
+FieldElement::FieldElement(int num, int prime)  // a prime is always a prime.
     : num_(num), prime_(prime) {
-    int nv = *num;
 
-    if (nv >= prime || nv < 0) {
-        std::string error_msg = std::format("Num {} not in field range 0 to {}", nv, prime-1);
+    if (num >= prime || num < 0) {
+        std::string error_msg = std::format("Num {} not in field range 0 to {}", num, prime-1);
         throw std::invalid_argument(error_msg);
     }
 }
 
-std::optional<int> FieldElement::num() const {return num_;}
+int FieldElement::num() const {return num_;}
 int FieldElement::prime() const {return prime_;}
 
 // __repr__
 std::ostream& operator<<(std::ostream& os, const FieldElement& obj) {
-    os << "FieldElement_" << *obj.num() << "(" << obj.prime() << ")";  // assumes num has value
+    os << "FieldElement_" << obj.num() << "(" << obj.prime() << ")";  // assumes num has value
     return os;
 }
 
 // __eq__
 bool FieldElement::operator==(const FieldElement& other) const {
-    int nv1 = *num_;
-    int nv2 = *other.num_;
+    int nv1 = num_;
+    int nv2 = other.num_;
     
     if (nv1 == nv2 && prime_ == other.prime_) {
         return true;
@@ -40,11 +39,11 @@ FieldElement FieldElement::operator+(const FieldElement& other) const {
     int p1 = prime_;
     int p2 = other.prime_;
     if (p1 != p2) {
-        throw std::logic_error("Cannot add two numbers in different fields");
+        throw std::invalid_argument("Cannot add two numbers in different fields");
     }
 
-    int nv1 = *num_;
-    int nv2 = *other.num_;
+    int nv1 = num_;
+    int nv2 = other.num_;
 
     int num = (nv1 + nv2) % p1;
     return FieldElement(num, p1);
@@ -55,11 +54,11 @@ FieldElement FieldElement::operator-(const FieldElement& other) const {
     int p1 = prime_;
     int p2 = other.prime_;
     if (p1 != p2) {
-        throw std::logic_error("Cannot subtract two numbers in different fields");
+        throw std::invalid_argument("Cannot subtract two numbers in different fields");
     }
 
-    int nv1 = *num_;
-    int nv2 = *other.num_;
+    int nv1 = num_;
+    int nv2 = other.num_;
     int diff = nv1 - nv2;
     int num = ((diff % p1) + p1) % p1;
 
@@ -71,11 +70,11 @@ FieldElement FieldElement::operator*(const FieldElement& other) const {
     int p1 = prime_;
     int p2 = other.prime_;
     if (p1 != p2) {
-        throw std::logic_error("Cannot multiply two numbers in different fields");
+        throw std::invalid_argument("Cannot multiply two numbers in different fields");
     }
     
-    int nv1 = *num_;
-    int nv2 = *other.num_;
+    int nv1 = num_;
+    int nv2 = other.num_;
     int num = (nv1 * nv2) % p1;
     
     return FieldElement(num, p1);
@@ -84,7 +83,7 @@ FieldElement FieldElement::operator*(const FieldElement& other) const {
 // __pow__
 FieldElement FieldElement::pow(int exp) const {
     int mod = prime_;
-    int base = *num_;
+    int base = num_;
     int e = exp;
 
     if (e < 0) {
@@ -108,11 +107,11 @@ FieldElement FieldElement::pow(int exp) const {
 FieldElement FieldElement::operator/(const FieldElement& other) const {
     int p1 = prime_;
     int p2 = other.prime_;
-    int nv1 = *num_;
-    int nv2 = *other.num_;
+    int nv1 = num_;
+    int nv2 = other.num_;
 
     if (p1 != p2) {
-        throw std::logic_error("Cannot divide two numbers in different fields");
+        throw std::invalid_argument("Cannot divide two numbers in different fields");
     }
 
     int mod = p1;
