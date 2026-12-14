@@ -9,6 +9,7 @@ add_library(src_lib STATIC
     src/point.cpp
     src/u256.cpp
     src/secp256k1.h
+    src/fe256.cpp
 )
 target_include_directories(src_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
