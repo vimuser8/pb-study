@@ -3,6 +3,7 @@
 #include "src/u256.h"
 
 #include <iostream>
+#include <string>
 #include <vector>
 
 TEST_CASE("U256 HexString Conversion") {
@@ -36,6 +37,24 @@ TEST_CASE("U256 Equality") {
     REQUIRE((p == p) == true);
     REQUIRE((gy != gx) == true);
     REQUIRE((n != p) == true);
+}
+
+TEST_CASE("U256 Addition") {
+    U256 x(5);
+    U256 y(7);
+    REQUIRE((x + y).to_hex() == std::string(63, '0') + "c");
+
+    // c1: first addition wraps
+    U256 a({UINT64_MAX, 0, 0, 0});
+    REQUIRE((a + U256(1)).to_hex() == std::string(47, '0') + "1" + std::string(16, '0'));
+
+    // c2: carry-in causes the wrap in limb 1
+    U256 m({UINT64_MAX, UINT64_MAX, 0, 0});
+    REQUIRE((m + U256(1)).to_hex() == std::string(31, '0') + "1" + std::string(32, '0'));
+
+    // carry ripples through every limb and out the top
+    U256 all({UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX});
+    REQUIRE((all + U256(1)).to_hex() == std::string(64, '0'));
 }
 
 // TEST_CASE("U256 secp256k1 Infinity") {}
