@@ -13,15 +13,10 @@ TEST_CASE("FE256 Equality") {
 
 TEST_CASE("FE256 Addition") {
     // Small field, no carry involved: 7 + 9 = 16, and 16 mod 13 = 3
-    FE256 a(2, 31);
-    FE256 b(15, 31);
-    REQUIRE(a + b == FE256(17, 31));
+    REQUIRE(FE256(2, 31) + FE256(15, 31) == FE256(17, 31));
+    REQUIRE(FE256(17, 31) + FE256(21, 31) == FE256(7, 31));
 
-    FE256 c(17, 31);
-    FE256 d(21, 31);
-    REQUIRE(c + d == FE256(7, 31));
-
-    // Near p, the sum overflows 256 bits (the carry case)o
+    // Near p, the sum overflows 256 bits (the carry case)
     U256 p({0xfffffffefffffc2f, UINT64_MAX, UINT64_MAX, UINT64_MAX});
     U256 p_minus_1({0xfffffffefffffc2e, UINT64_MAX, UINT64_MAX, UINT64_MAX});
     U256 p_minus_2({0xfffffffefffffc2d, UINT64_MAX, UINT64_MAX, UINT64_MAX});
@@ -35,27 +30,28 @@ TEST_CASE("FE256 Addition") {
     REQUIRE(e + FE256(1, p) == FE256(0, p));
 }
 
+TEST_CASE("FE256 Subtraction") {
+    // Song's tests
+    REQUIRE(FE256(29, 31) - FE256(4, 31) == FE256(25, 31));
+    REQUIRE(FE256(15, 31) - FE256(30, 31) == FE256(16, 31));
+
+    U256 p({0xfffffffefffffc2f, UINT64_MAX, UINT64_MAX, UINT64_MAX});
+    U256 p_minus_1({0xfffffffefffffc2e, UINT64_MAX, UINT64_MAX, UINT64_MAX});
+
+    // 1. No borrow: 9 - 7 = 2 in F13
+    REQUIRE(FE256(9, 13) - FE256(7, 13) == FE256(2, 13));
+
+    // 2. Borrow: 3 - 9 = -6, and -6 + 13 = 7 in F13
+    REQUIRE(FE256(3, 13) - FE256(9, 13) == FE256(7, 13));
+
+    // 3. Extreme borrow: 0 - 1 = p - 1
+    REQUIRE(FE256(0, p) - FE256(1, p) == FE256(p_minus_1, p));
+
+    // 4. Largest operand: 0 - (p-1) = 1
+    REQUIRE(FE256(0, p) - FE256(p_minus_1, p) == FE256(1, p));
+}
+
 /*
-TEST_CASE("FieldElement Addition") {
-    FieldElement a(2, 31);
-    FieldElement b(15, 31);
-    REQUIRE(a + b == FieldElement(17, 31));
-
-    FieldElement c(17, 31);
-    FieldElement d(21, 31);
-    REQUIRE(c + d == FieldElement(7, 31));
-}
-
-TEST_CASE("FieldElement Subtraction") {
-    FieldElement a(29, 31);
-    FieldElement b(4, 31);
-    REQUIRE(a - b == FieldElement(25, 31));
-
-    FieldElement c(15, 31);
-    FieldElement d(30, 31);
-    REQUIRE(c - d == FieldElement(16, 31));
-}
-
 TEST_CASE("FieldElement Multiplication") {
     FieldElement a(24, 31);
     FieldElement b(19, 31);

@@ -7,6 +7,7 @@ public:
     FE256(U256 num, U256 prime);
     bool operator==(const FE256& other) const;
     FE256 operator+(const FE256& other) const;
+    FE256 operator-(const FE256& other) const;
 
 private:
     U256 num_;
