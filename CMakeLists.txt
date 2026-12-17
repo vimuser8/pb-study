@@ -6,11 +6,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(src_lib STATIC
     src/field_element.cpp
-    src/point.cpp
-    src/u256.cpp
-    src/secp256k1.h
-    src/fe256.cpp
+    #src/point.cpp
+    #src/secp256k1.h
 )
+find_package(Boost REQUIRED)
+target_link_libraries(src_lib PUBLIC Boost::boost)
+
 target_include_directories(src_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_executable(main main.cpp)

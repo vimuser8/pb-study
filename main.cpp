@@ -1,21 +1,10 @@
-#include <format>
-#include <string>
 #include <iostream>
-#include "src/field_element.h"
-#include "src/point.h"
-#include "src/fe256.h"
+#include "src/field_element.cpp"
 
 int main() {
-    FE256 a(7, 13);
-    FE256 b(9, 13);
-    FE256 c(3, 13);
-
-    if (a + b == c) {
-        std::cout << "Checks out" << std::endl;
-    }
-    else {
-        std::cout << "Does not" << std::endl;
-    }
+    // std::cout << uint256_t("0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798") << std::endl;
+    FieldElement a(7, 13);
+    std::cout << (a == a) << std::endl;
 
     return 0;
 }
