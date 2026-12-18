@@ -1,6 +1,8 @@
 #pragma once
 #include "field_element.h"
 #include <ostream>
+#include <boost/multiprecision/cpp_int.hpp>
+using boost::multiprecision::uint256_t;
 
 class Point {
 public:
@@ -14,10 +16,10 @@ public:
     bool is_infinity() const;
     
     // __eq__
-    bool operator==(const Point& other) const;
+    bool operator==(const Point& o) const;
 
     // __add__
-    Point operator+(const Point& other) const;
+    Point operator+(const Point& o) const;
     
 private:
     Point(FieldElement fea, FieldElement feb);  // builds infinity
@@ -33,4 +35,4 @@ private:
 std::ostream& operator<<(std::ostream& os, const Point& obj);
 
 // __rmul__
-Point operator*(int n, const Point& p);
+Point operator*(uint256_t n, const Point& p);

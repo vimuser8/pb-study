@@ -11,7 +11,7 @@ Point::Point(FieldElement fex, FieldElement fey, FieldElement fea, FieldElement 
     FieldElement rhs = fex.pow(3) + fea * fex + feb;
 
     if (lhs != rhs) {
-        std::string error_msg = std::format("({}, {}) is not on the curve", fex.num(), fey.num());
+        std::string error_msg = std::format("({}, {}) is not on the curve", fex.num().str(), fey.num().str());
         throw std::invalid_argument(error_msg);
     }
 }
@@ -36,28 +36,28 @@ std::ostream& operator<<(std::ostream& os, const Point& point_obj) {
         os << "Point(Infinity)";
         return os;
     }
-    int xv = point_obj.fex().num();
-    int yv = point_obj.fey().num();
-    int av = point_obj.fea().num();
-    int bv = point_obj.feb().num();
+    uint256_t xv = point_obj.fex().num();
+    uint256_t yv = point_obj.fey().num();
+    uint256_t av = point_obj.fea().num();
+    uint256_t bv = point_obj.feb().num();
 
-    std::string out = std::format("Point({}, {})_{}_{}", xv, yv, av, bv);
+    std::string out = std::format("Point({}, {})_{}_{}", xv.str(), yv.str(), av.str(), bv.str());
     os << out;
     return os; 
 }
 
-bool Point::operator==(const Point& other) const {
-    if (fex_ == other.fex_ && fey_ == other.fey_ && fea_ == other.fea_ && feb_ == other.feb_) {
+bool Point::operator==(const Point& o) const {
+    if (fex_ == o.fex_ && fey_ == o.fey_ && fea_ == o.fea_ && feb_ == o.feb_) {
         return true;
     }
     return false;
 }
 
-Point Point::operator+(const Point& other) const {
-    int av1 = fea_.num();
-    int av2 = other.fea_.num();
-    int bv1 = feb_.num();
-    int bv2 = other.feb_.num();
+Point Point::operator+(const Point& o) const {
+    uint256_t av1 = fea_.num();
+    uint256_t av2 = o.fea_.num();
+    uint256_t bv1 = feb_.num();
+    uint256_t bv2 = o.feb_.num();
 
     if (av1 != av2 || bv1 != bv2) {
         std::string error_msg = "Points are not on the same curve";
@@ -65,40 +65,40 @@ Point Point::operator+(const Point& other) const {
     }
 
     if (is_infinity()) {
-        return other;
+        return o;
     }
 
-    if (other.is_infinity()) {
+    if (o.is_infinity()) {
         return *this;
     }
 
     // Once the conditionals above are past, we can be confident of nonnull values
-    int x1 = fex_.num();
-    int y1 = fey_.num();
-    int x2 = other.fex_.num();
-    int y2 = other.fey_.num(); 
+    uint256_t x1 = fex_.num();
+    uint256_t y1 = fey_.num();
+    uint256_t x2 = o.fex_.num();
+    uint256_t  y2 = o.fey_.num(); 
 
-    int prime = fea_.prime();
+    uint256_t prime = fea_.prime();
     if (x1 == x2 && y1 != y2) {
         return Point::infinity(fea_, feb_);
     }
 
     if (x1 != x2) {
-        FieldElement num(other.fey_ - fey_);
-        FieldElement den(other.fex_ - fex_);
+        FieldElement num(o.fey_ - fey_);
+        FieldElement den(o.fex_ - fex_);
         FieldElement s = num / den;
 
-        FieldElement nfex = s.pow(2) - fex_ - other.fex_;
+        FieldElement nfex = s.pow(2) - fex_ - o.fex_;
         FieldElement nfey = s * (fex_ - nfex) - fey_;
 
         return Point(nfex, nfey, fea_, feb_);
     }
 
-    if (*this == other && y1 == 0 * x1) {
+    if (*this == o && y1 == 0 * x1) {
         return Point::infinity(fea_, feb_);
     }
 
-    if (*this == other) {
+    if (*this == o) {
         FieldElement fec1(3, prime);
         FieldElement fec2(2, prime);
 
@@ -112,12 +112,12 @@ Point Point::operator+(const Point& other) const {
         return Point(nfex, nfey, fea_, feb_);
     }
 
-    return other;
+    return o;
 }
 
 // __rmul__
-Point operator*(int n, const Point& p) {
-    int coef = n;
+Point operator*(uint256_t n, const Point& p) {  // int probably becomes uint256_t
+    uint256_t coef = n;
     Point curr = p;
     Point result = Point::infinity(p.fea(), p.feb());
     while (coef) {
