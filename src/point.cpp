@@ -129,3 +129,4 @@ Point operator*(uint256_t n, const Point& p) {  // int probably becomes uint256_
     }
     return result;
 }
+

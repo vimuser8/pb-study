@@ -56,8 +56,7 @@ FieldElement FieldElement::operator-(const FieldElement& o) const {
     uint256_t nv1 = num_;
     uint256_t nv2 = o.num_;
     uint256_t diff = nv1 - nv2;
-    // uint256_t num = ((diff % p1) + p1) % p1;
-    uint256_t num = (nv1 >= nv2) ? nv1 - nv2 : p1 - (nv2 - nv1);
+    uint256_t num = (nv1 >= nv2) ? nv1 - nv2 : p1 - (nv2 - nv1);  // replaces ((diff%p1)+p1)%p1
 
     return FieldElement(num, p1);
 }
@@ -77,30 +76,36 @@ FieldElement FieldElement::operator*(const FieldElement& o) const {
     return FieldElement(num, p1);
 }
 
-// __pow__
-FieldElement FieldElement::pow(int exp) const {  // int exp might cause an overflow problem in the future
+// __pow__(uint256_t)
+FieldElement FieldElement::pow(uint256_t& exp) const {  // this might require a second parameter for modulo
     uint256_t mod = prime_;
     uint256_t base = num_;
 
-    uint256_t m = mod - 1;
+    uint256_t e = exp;
+    uint256_t num = 1;
+    while (e > 0) {
+        if (e % 2 == 1) {
+            num = static_cast<uint256_t>( (uint512_t(num) * base) % mod );
+        }
+        base = static_cast<uint256_t>( (uint512_t(base) * base) % mod );
+        e /= 2;
+    }
+
+    return FieldElement(num, prime_);
+}
+
+// __pow__(int)
+FieldElement FieldElement::pow(int exp) const {  // int exp might cause an overflow problem in the future
     uint256_t e;
     if (exp < 0) {
-        uint256_t mag = uint256_t(-(long long) exp);
+        uint256_t m = prime_ - 1;
+        unsigned mag = 0u - static_cast<unsigned>(exp);
         e = (m - (mag % m)) % m;
     } else {
         e = exp;
     }
     
-    uint256_t num = 1;
-    while (e > 0) {
-        if (e % 2 == 1) {
-            num = static_cast<uint256_t>((uint512_t(num) * base) % mod);
-        }
-        base = static_cast<uint256_t>((uint512_t(base) * base) % mod);
-        e /= 2;
-    }
-
-    return FieldElement(num, prime_);
+    return this->pow(e);
 }
 
 // __truediv__
@@ -135,3 +140,4 @@ FieldElement FieldElement::operator/(const FieldElement& o) const {
 
     return FieldElement(num, p1);
 }
+

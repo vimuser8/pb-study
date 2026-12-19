@@ -25,6 +25,7 @@ public:
     FieldElement operator*(const FieldElement& o) const;
 
     // __pow__ operator: this is probably to become a built-in class method like FieldElement.pow()
+    FieldElement pow(uint256_t& exp) const;
     FieldElement pow(int exp) const;// this is probably sharing ostream function's fate down below!
 
     // __truediv__
@@ -33,8 +34,8 @@ public:
 private:  // trailing underscore to mean class instance's property?
     uint256_t num_;
     uint256_t prime_;
-
 };
 
 // __repr__
 std::ostream& operator<<(std::ostream& os, const FieldElement& obj);
+

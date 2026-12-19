@@ -36,3 +36,4 @@ std::ostream& operator<<(std::ostream& os, const Point& obj);
 
 // __rmul__
 Point operator*(uint256_t n, const Point& p);
+
