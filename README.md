@@ -11,9 +11,9 @@ Study project following Programming Bitcoin by Jimmy Song (O'Reilly, 2019), but 
 | OpenSSL development files | 3.0+ | SHA-256, RIPEMD-160, HMAC, secure random bytes |
 | Boost (Multiprecision) | 1.74+ | 256-bit integer arithmetic |
 
-### OpenSSL (must be installed)
+### OpenSSL
 
-CMake cannot download OpenSSL, so install it first:
+To install OpenSSL:
 
 ```bash
 # Debian / Ubuntu
@@ -26,9 +26,9 @@ sudo dnf install openssl-devel
 brew install openssl
 ```
 
-### Boost (optional to install)
+### Boost
 
-Boost is found on the system if present. If it isn't, CMake downloads it on the first configure, which needs an internet connection and can take a few minutes. To skip the download:
+To install Boost:
 
 ```bash
 # Debian / Ubuntu
@@ -47,6 +47,3 @@ brew install boost
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
-```
-
-If configuration fails with "OpenSSL development files not found", install the OpenSSL package above and rerun the first command.
