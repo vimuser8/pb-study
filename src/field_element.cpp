@@ -17,8 +17,8 @@ uint256_t FieldElement::num() const {return num_;}
 uint256_t FieldElement::prime() const {return prime_;}
 
 // __repr__
-std::ostream& operator<<(std::ostream& os, const FieldElement& obj) {
-    os << "FieldElement_" << obj.num().str() << "(" << obj.prime().str() << ")";
+std::ostream& operator<<(std::ostream& os, const FieldElement& field_element_obj) {
+    os << "FieldElement_" << field_element_obj.num().str() << "(" << field_element_obj.prime().str() << ")";
     return os;
 }
 
@@ -128,7 +128,7 @@ FieldElement FieldElement::operator/(const FieldElement& o) const {
     uint256_t e = p1 - 2;
 
     uint256_t inv = 1;
-    while (e > 0) {
+    while (e > 0) {  // TODO this becomes a function in itself btw "inv"
         if (e % 2 == 1) {
             inv = static_cast<uint256_t>((uint512_t(inv) * base) % mod);
         }

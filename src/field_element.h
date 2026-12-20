@@ -1,6 +1,5 @@
 #pragma once
 #include <ostream>
-
 #include <boost/multiprecision/cpp_int.hpp>
 using boost::multiprecision::uint256_t;
 using boost::multiprecision::uint512_t;

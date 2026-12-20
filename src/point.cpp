@@ -1,9 +1,8 @@
 #include "point.h"
 #include <cmath>
 #include <format>
-#include <string>
 #include <stdexcept>
-#include <iostream>
+#include <string>
 
 Point::Point(FieldElement fex, FieldElement fey, FieldElement fea, FieldElement feb)
     : fex_(fex), fey_(fey), fea_(fea), feb_(feb), infinity_(false) {

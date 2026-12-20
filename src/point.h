@@ -1,6 +1,7 @@
 #pragma once
 #include "field_element.h"
 #include <ostream>
+
 #include <boost/multiprecision/cpp_int.hpp>
 using boost::multiprecision::uint256_t;
 

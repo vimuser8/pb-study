@@ -13,6 +13,10 @@ add_executable(test_ch03 test_ch03.cpp)
 target_link_libraries(test_ch03 PRIVATE src_lib Catch2::Catch2WithMain)
 catch_discover_tests(test_ch03)
 
+add_executable(test_hash test_hash.cpp)
+target_link_libraries(test_hash PRIVATE src_lib Catch2::Catch2WithMain)
+catch_discover_tests(test_hash)
+
 add_executable(test_secp256k1 test_secp256k1.cpp)
 target_link_libraries(test_secp256k1 PRIVATE src_lib Catch2::Catch2WithMain)
 catch_discover_tests(test_secp256k1)

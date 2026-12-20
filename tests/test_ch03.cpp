@@ -1,9 +1,14 @@
 #include <catch2/catch_test_macros.hpp>
 #include "src/field_element.h"
+#include "src/hash.h"
 #include "src/point.h"
 #include "src/s256_point.h"
 #include "src/secp256k1.h"
 using namespace secp256k1;
+
+#include <boost/multiprecision/cpp_int.hpp>
+using boost::multiprecision::uint256_t;
+using boost::multiprecision::import_bits;
 
 #include <iostream>
 #include <vector>
@@ -170,3 +175,28 @@ TEST_CASE("ECC Exercise 6") {
     std::vector<uint256_t> uv2 = exercise_6_helper(z2, r2, s2);
     REQUIRE( ((uv2[0]*G + uv2[1]*p).fex().num() == r2) == true);
 }
+
+TEST_CASE("ECC Exercise 7") {
+    S256Point G(Gx, Gy);  // mind you, this is going to be a constant in sign()
+
+    Bytes32 b = hash256("Programming Bitcoin!");
+    uint256_t e = 12345;
+    uint256_t z;
+    import_bits(z, b.begin(), b.end());
+
+    uint256_t k = 1234567890;
+
+    uint256_t r = (k*G).fex().num();
+    uint256_t k_inv = inv_mod(k, N);
+
+    uint512_t pre_s = (uint512_t(z) + uint512_t(r) * e) % N;
+    uint256_t s = static_cast<uint256_t>(pre_s * k_inv % N);
+    Point point = e * G;
+
+    REQUIRE(point.fex().num() == uint256_t("0xf01d6b9018ab421dd410404cb869072065522bf85734008f105cf385a023a80f"));
+    REQUIRE(point.fey().num() == uint256_t("0x0eba29d0f0c5408ed681984dc525982abefccd9f7ff01dd26da4999cf3f6a295"));
+    REQUIRE(z == uint256_t("0x969f6056aa26f7d2795fd013fe88868d09c9f6aed96965016e1936ae47060d48"));
+    REQUIRE(r == uint256_t("0x2b698a0f0a4041b77e63488ad48c23e8e8838dd1fb7520408b121697b782ef22"));
+    REQUIRE(s == uint256_t("0x1dbc63bfef4416705e602a7b564161167076d8b20990a0f26f316cff2cb0bc1a"));
+}
+
