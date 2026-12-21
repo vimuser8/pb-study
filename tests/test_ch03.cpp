@@ -8,7 +8,8 @@ using namespace secp256k1;
 
 #include <boost/multiprecision/cpp_int.hpp>
 using boost::multiprecision::uint256_t;
-using boost::multiprecision::import_bits;
+using boost::multiprecision::import_bits;  // ???
+using boost::multiprecision::powm;
 
 #include <iostream>
 #include <vector>
@@ -187,7 +188,8 @@ TEST_CASE("ECC Exercise 7") {
     uint256_t k = 1234567890;
 
     uint256_t r = (k*G).fex().num();
-    uint256_t k_inv = inv_mod(k, N);
+    //uint256_t k_inv = inv_mod(k, N);
+    uint256_t k_inv = powm(k, N - 2, N);
 
     uint512_t pre_s = (uint512_t(z) + uint512_t(r) * e) % N;
     uint256_t s = static_cast<uint256_t>(pre_s * k_inv % N);

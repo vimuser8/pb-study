@@ -8,6 +8,7 @@ add_library(src_lib STATIC
     src/field_element.cpp
     src/hash.cpp
     src/point.cpp
+    src/private_key.cpp
     src/secp256k1.h
     src/signature.cpp
     src/s256_point.cpp

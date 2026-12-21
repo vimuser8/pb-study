@@ -1,3 +1,14 @@
 2026-12-08
 - keeping to int-type, will probably have to create a custom datatype later on when things get more complex.
 - up next: finish Point class.
+
+2026-12-19
+- A lot of heavy work was done so far as I get closer and closer to the end of chapter 3. I aim to tweak the
+code I wrote so far for reasons of performance and best practices like passing const variables to avoid
+copying and maybe optimizing the math whenever possible (the pow functions as well as inv_mod could both use
+const references, for example).
+
+2026-12-21
+- discovery: Boost got pow and powm for 256-bit integers, will adapt my code eventually;
+- my current goal is to understand every method implemented so far and add every test of Jimmy's before really
+engaging with chapter 4's material.

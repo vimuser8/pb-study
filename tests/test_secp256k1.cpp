@@ -4,7 +4,7 @@
 #include "src/secp256k1.h"
 using namespace secp256k1;
 
-TEST_CASE("Test OnCurve") {
+TEST_CASE("On Curve") {
     FieldElement gx_fe(Gx, P);
     FieldElement gy_fe(Gy, P);
     FieldElement b_fe(7, P);
@@ -12,7 +12,7 @@ TEST_CASE("Test OnCurve") {
     REQUIRE((gy_fe.pow(2) == (gx_fe.pow(3) + b_fe)) == true);
 }
 
-TEST_CASE("Test Has Order N") {
+TEST_CASE("Has Order N") {
     FieldElement gx_fe(Gx, P);
     FieldElement gy_fe(Gy, P);
     FieldElement a_fe(0, P);
